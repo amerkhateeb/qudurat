@@ -735,7 +735,7 @@
         <img id="brandLogoImg" src="" alt="شعار المدرب عامر الخطيب" />
         <div class="brand-text">
           <span class="brand-title">المدرب عامر الخطيب</span>
-          <span id="headerSubTitle" class="brand-sub">منصة اختبارات القدرات اللفظية</span>
+          <span id="headerSubTitle" class="brand-sub">اختبارات القدرات اللفظية</span>
         </div>
       </div>
       <div class="topbar-actions">
@@ -764,12 +764,28 @@
 
       <div class="card card-wm" style="padding:16px 18px;">
         <div class="name-row">
-          <label for="studentNameInput" style="font-weight:800;color:var(--navy);font-size:0.92rem;">✨ اسمك لبطاقة الإتقان:</label>
+          <label for="studentNameInput" style="font-weight:800;color:var(--navy);font-size:0.92rem;">✨ اسمك لبطاقة الإتقان (اختياري):</label>
           <input id="studentNameInput" class="name-input" type="text" maxlength="40" placeholder="اكتب اسمك هنا (اختياري)..." />
+        </div>
+        <div style="margin-top:8px;font-size:0.82rem;color:var(--muted);font-weight:600;">
+          🔒 الاسم اختياري تمامًا، ويُحفظ محليًا على جهازك فقط ليظهر لك وحدك داخل بطاقة الإتقان.
         </div>
       </div>
 
       <div id="testsHubGrid" class="tests-grid"></div>
+
+      <div class="card card-wm" style="margin-top:16px;background:linear-gradient(135deg,#FFFBEB 0%,#FFFFFF 65%,#EEF2FF 100%);border:1.5px solid #FDE68A;text-align:center;padding:20px 18px;">
+        <div style="font-size:1.1rem;font-weight:900;color:var(--navy);margin-bottom:6px;">
+          ✨ مستمرون معكم في طرح الاختبارات تباعًا
+        </div>
+        <p style="margin:0 0 14px;color:#475569;font-size:0.92rem;font-weight:600;">
+          تابعني على تيكتوك وسناب شات، وانتظر الاختبار التالي قريبًا بإذن الله!
+        </p>
+        <a class="pill-btn snap" href="https://www.snapchat.com/add/munassaq" target="_blank" rel="noopener" style="padding:9px 18px;font-size:0.9rem;">
+          <span>👻</span>
+          <span>تابعني على سناب شات: munassaq</span>
+        </a>
+      </div>
     </section>
 
     <!-- SCREEN 2: TRAINING MODE -->
@@ -829,7 +845,7 @@
         <h3 style="margin:0 0 6px;color:var(--navy);">🎓 بطاقة الإتقان للمشاركة</h3>
         <p style="margin:0 0 14px;color:var(--muted);font-size:0.88rem;">حمّل بطاقة نتيجتك الرسمية بشعار المدرب عامر الخطيب وشاركها في ستوري سناب أو تيكتوك.</p>
         <div style="display:flex;gap:10px;flex-wrap:wrap;justify-content:center;">
-          <button class="btn btn-gold" onclick="downloadCertificate()">📥 تحميل بطاقة الإنجاز (PNG)</button>
+          <button class="btn btn-gold" onclick="downloadCertificate()">📥 تحميل بطاقة الإنجاز (JPG)</button>
           <button class="btn btn-outline" onclick="copyShareText()">📋 نسخ ملخص النتيجة</button>
           <button class="btn btn-primary" onclick="openExamSetup(state.activeTest.num)">🔁 إعادة الاختبار</button>
           <button class="btn btn-outline" onclick="setScreen('home')">📋 بقية الاختبارات</button>
@@ -939,7 +955,7 @@
           <div class="test-card" style="border-top: 4px solid ${t.accent};">
             <div>
               <div class="test-top">
-                <span class="test-num-pill" style="background:${t.accent};">الاختبار رقم ${t.num}</span>
+                <span class="test-num-pill" style="background:${t.accent};">الاختبار ${idx + 1}</span>
                 <span class="test-q-badge">${t.questions.length} سؤالًا معياريًا</span>
               </div>
               <h2 class="test-title" style="margin-top:10px;">${escapeHtml(t.title)}</h2>
@@ -979,8 +995,8 @@
       document.getElementById("homeNavBtn").style.display = name === "home" ? "none" : "inline-flex";
       document.getElementById("headerSubTitle").textContent =
         name === "home"
-          ? "منصة اختبارات القدرات اللفظية"
-          : `القسم ${state.activeTest.num}: ${state.activeTest.title}`;
+          ? "اختبارات القدرات اللفظية"
+          : `الاختبار ${getDisplayNum(state.activeTest)}: ${state.activeTest.title}`;
 
       const sticky = document.getElementById("stickyBar");
       if (name === "train" || name === "exam") sticky.classList.add("show");
@@ -1007,6 +1023,11 @@
 
     function getTestByNum(num) {
       return TESTS.find(t => t.num === num) || TESTS[0];
+    }
+
+    function getDisplayNum(test) {
+      const idx = TESTS.indexOf(test);
+      return idx >= 0 ? idx + 1 : 1;
     }
 
     function getTestSkillKeys(test) {
@@ -1044,9 +1065,10 @@
       state.trainQueue = filter === "all" ? [...t.questions] : t.questions.filter(q => q.skill === filter);
       state.trainIdx = 0;
 
+      const dNum = getDisplayNum(t);
       const label = filter === "all"
-        ? `🎓 تدريب القسم ${t.num}: ${t.title} (${t.questions.length} سؤالًا)`
-        : `${SKILL_META[filter].icon} تدريب ${SKILL_META[filter].name} — القسم ${t.num}`;
+        ? `🎓 تدريب الاختبار ${dNum}: ${t.title} (${t.questions.length} سؤالًا)`
+        : `${SKILL_META[filter].icon} تدريب ${SKILL_META[filter].name} — الاختبار ${dNum}`;
       document.getElementById("trainBannerTitle").textContent = label;
       renderTrainFilterButtons();
       setScreen("train");
@@ -1288,9 +1310,10 @@
     /* ---------------- EXAM MODE ---------------- */
     window.openExamSetup = function(testNum) {
       state.activeTest = getTestByNum(testNum);
+      const dNum = getDisplayNum(state.activeTest);
       const qCount = state.activeTest.questions.length;
       openModal(
-        `⏱️ اختبار القسم ${state.activeTest.num}: ${state.activeTest.title}`,
+        `⏱️ الاختبار ${dNum}: ${state.activeTest.title}`,
         `${qCount} سؤالًا معياريًا في ${qCount} دقيقة بدون تلميحات، مع علم المراجعة (🚩). اختر نظام ترتيب الأسئلة:`,
         [
           { text: `الترتيب المعياري (1-${qCount})`, cls: "btn-primary", onClick: () => { closeModal(); startExam(false); } },
@@ -1323,7 +1346,8 @@
       state.examSecondsLeft = qs.length * 60;
       state.examStartTs = Date.now();
 
-      document.getElementById("examHeaderLabel").textContent = `⏱️ قياس القسم ${state.activeTest.num}: ${state.activeTest.title}`;
+      const dNum = getDisplayNum(state.activeTest);
+      document.getElementById("examHeaderLabel").textContent = `⏱️ قياس الاختبار ${dNum}: ${state.activeTest.title}`;
       setScreen("exam");
       renderExamNav();
       renderExamQuestion();
@@ -1520,7 +1544,8 @@
     function renderResults() {
       const r = state.lastResult;
       const t = state.activeTest;
-      document.getElementById("resBadgeTitle").textContent = `🏅 تقرير القسم ${t.num}: ${t.title}`;
+      const dNum = getDisplayNum(t);
+      document.getElementById("resBadgeTitle").textContent = `🏅 تقرير الاختبار ${dNum}: ${t.title}`;
       document.getElementById("resScoreRatio").textContent = `${r.score}/${r.total}`;
       document.getElementById("resScorePct").textContent = `${r.pct}%`;
       document.getElementById("resLevelTitle").textContent = getLevelTitle(r.pct);
@@ -1604,8 +1629,9 @@
     window.copyShareText = function() {
       const r = state.lastResult;
       const t = state.activeTest;
+      const dNum = getDisplayNum(t);
       const who = state.studentName ? `(${state.studentName}) ` : "";
-      const txt = `🎯 أنجزت ${who}اختبار القسم ${t.num} (${t.title}) في القدرات اللفظية\n` +
+      const txt = `🎯 أنجزت ${who}الاختبار ${dNum} (${t.title}) في القدرات اللفظية\n` +
         `🏅 الدرجة: ${r.score}/${r.total} (${r.pct}%)\n` +
         `⏱️ الزمن: ${formatDuration(r.durationSec)}\n` +
         `✨ المدرب عامر الخطيب • سناب شات: munassaq`;
@@ -1619,6 +1645,7 @@
     window.downloadCertificate = function() {
       const r = state.lastResult;
       const t = state.activeTest;
+      const dNum = getDisplayNum(t);
       const canvas = document.createElement("canvas");
       canvas.width = 1080;
       canvas.height = 1350;
@@ -1659,7 +1686,7 @@
 
         ctx.fillStyle = "#167B8C";
         ctx.font = "700 28px Tajawal, Arial, sans-serif";
-        ctx.fillText(`القسم ${t.num}: ${t.title} (${r.total} سؤالًا معياريًا)`, 540, 342);
+        ctx.fillText(`الاختبار ${dNum}: ${t.title} (${r.total} سؤالًا معياريًا)`, 540, 342);
 
         ctx.fillStyle = "#F8FAFC";
         roundRect(ctx, 130, 382, 820, 92, 22);
@@ -1670,7 +1697,7 @@
 
         ctx.fillStyle = "#1E293B";
         ctx.font = "800 35px Tajawal, Arial, sans-serif";
-        const displayName = state.studentName ? `الطالب / الطالبة: ${state.studentName}` : `مُجتاز اختبار القسم ${t.num}`;
+        const displayName = state.studentName ? `الطالب / الطالبة: ${state.studentName}` : `مُجتاز الاختبار ${dNum}`;
         ctx.fillText(displayName, 540, 440);
 
         ctx.fillStyle = "#ECFDF5";
@@ -1729,8 +1756,8 @@
         ctx.fillText("👻  munassaq", 540, 1225);
 
         const link = document.createElement("a");
-        link.download = `شهادة_إتقان_القسم_${t.num}_عامر_الخطيب.png`;
-        link.href = canvas.toDataURL("image/png");
+        link.download = `شهادة_إتقان_الاختبار_${dNum}_عامر_الخطيب.jpg`;
+        link.href = canvas.toDataURL("image/jpeg", 0.94);
         link.click();
         showToast("تم تحميل بطاقة الإتقان بنجاح 📥");
       }
